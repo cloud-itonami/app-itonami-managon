@@ -1,0 +1,108 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-managon
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.managonatonami.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-managon")
+  (:iri-base "https://itonami.cloud/ns/managon-atonami#")
+
+  (class :managon-atonami/ManagonDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:managon-atonami/DomainGovernedArtifact])
+    (:primary-key :managon-atonami/entityId)
+    (:required [:managon-atonami/entityId :managon-atonami/kotobaAppId :managon-atonami/documentKind :managon-atonami/embedUrl :managon-atonami/publishedAt :managon-atonami/isPublished])
+    (:invariant "A ManagonDocument must have a valid embedUrl and publishedAt before isPublished can be true.")
+    (:meaning "governing"))
+
+  (class :managon-atonami/QuorumNode
+    (:extends [:kotoba/Resource])
+    (:implements [:managon-atonami/DomainGovernedArtifact])
+    (:primary-key :managon-atonami/entityId)
+    (:required [:managon-atonami/entityId :managon-atonami/nodeName :managon-atonami/ipnsKey :managon-atonami/joinTimestamp :managon-atonami/isActive])
+    (:invariant "A QuorumNode must have a non-empty ipnsKey and isActive=true to participate in anchoring.")
+    (:meaning "participating"))
+
+  (class :managon-atonami/KotobaContract
+    (:extends [:kotoba/Resource])
+    (:implements [:managon-atonami/DomainGovernedArtifact])
+    (:primary-key :managon-atonami/entityId)
+    (:required [:managon-atonami/entityId :managon-atonami/contractCid :managon-atonami/siteCid :managon-atonami/latestVersion :managon-atonami/isEnforced])
+    (:invariant "A KotobaContract must have both contractCid and siteCid populated before isEnforced can be true.")
+    (:meaning "specifying"))
+
+  (class :managon-atonami/MigrationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:managon-atonami/DomainGovernedArtifact])
+    (:primary-key :managon-atonami/entityId)
+    (:required [:managon-atonami/entityId :managon-atonami/migrationType :managon-atonami/sourceSystem :managon-atonami/targetSystem :managon-atonami/executedAt :managon-atonami/isVerified])
+    (:invariant "A MigrationRecord must have both sourceSystem and targetSystem defined before executedAt is set.")
+    (:meaning "tracking"))
+
+  (class :managon-atonami/WorkerDeployment
+    (:extends [:kotoba/Resource])
+    (:implements [:managon-atonami/DomainGovernedArtifact])
+    (:primary-key :managon-atonami/entityId)
+    (:required [:managon-atonami/entityId :managon-atonami/workerName :managon-atonami/compatibilityDate :managon-atonami/assetsDirectory :managon-atonami/deployedAt :managon-atonami/isServingAssets])
+    (:invariant "A WorkerDeployment must have a valid assetsDirectory and compatibilityDate before isServingAssets can be true.")
+    (:meaning "serving"))
+
+  (relation :managon-atonami/documentAnchoredByQuorum
+    (:from :managon-atonami/ManagonDocument)
+    (:to :managon-atonami/QuorumNode)
+    (:foreign-key :managon-atonami/entityId))
+
+  (relation :managon-atonami/contractGovernsDocument
+    (:from :managon-atonami/KotobaContract)
+    (:to :managon-atonami/ManagonDocument)
+    (:foreign-key :managon-atonami/entityId))
+
+  (relation :managon-atonami/migrationAffectsDeployment
+    (:from :managon-atonami/MigrationRecord)
+    (:to :managon-atonami/WorkerDeployment)
+    (:foreign-key :managon-atonami/entityId))
+
+  (relation :managon-atonami/quorumNodeSignedContract
+    (:from :managon-atonami/QuorumNode)
+    (:to :managon-atonami/KotobaContract)
+    (:foreign-key :managon-atonami/entityId))
+
+  (relation :managon-atonami/deploymentHostsDocument
+    (:from :managon-atonami/WorkerDeployment)
+    (:to :managon-atonami/ManagonDocument)
+    (:foreign-key :managon-atonami/entityId))
+
+  (action :managon-atonami/publish-managon-document
+    (:target :managon-atonami/ManagonDocument)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publishes a Managon document artifact to IPFS and anchors it via IPNS through the active quorum."))
+
+  (action :managon-atonami/activate-quorum-node
+    (:target :managon-atonami/QuorumNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Activates a quorum node for participation in document anchoring and contract signing."))
+
+  (action :managon-atonami/enforce-kotoba-contract
+    (:target :managon-atonami/KotobaContract)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enables enforcement of a Kotoba S-form contract against governed document artifacts."))
+
+  (action :managon-atonami/verify-migration-record
+    (:target :managon-atonami/MigrationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a migration record as verified after post-execution validation."))
+
+  (action :managon-atonami/deploy-worker-configuration
+    (:target :managon-atonami/WorkerDeployment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deploys or updates a Cloudflare Worker configuration for Managon asset serving."))
+
+)

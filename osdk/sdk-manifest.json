@@ -1,0 +1,82 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-managon-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiManagon",
+  "ontologySha256": "fcbdc72e77367bdcadd16ad82ace93a95910fbba5f1692c329c7362c7c0e12e2",
+  "ontologyMetadataSha256": "978824b3c338b12ec43f80fcd0ab8892bcb92caa31da9756f47fec11fb94f69b",
+  "sdkTreeSha256": "7bef339a7fefe9566a66b76e37fdfe378568ab8f8bf02169e3bf6ee1123ebe3a",
+  "fileCount": 18,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "60db4c009e9d60f41fb984706d69f5f64dfe7fdd5589f727471722ea013d1d57"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "6a45d20bbbec65525905a50a8610dd4bbfdf0e0185f8b6def35a4fd45ac86630"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "67bc7695a98baae933b6e7095ceddeb29cae1f94019a7c5ae5eb1ffe18f61b3e"
+    },
+    {
+      "path": "sdk/ontology/actions/activateQuorumNode.ts",
+      "sha256": "7a9e479bb6d9e3a0cc82e28fbb69f2b32498ed8039f79831fb75f61bbf15f271"
+    },
+    {
+      "path": "sdk/ontology/actions/deployWorkerConfiguration.ts",
+      "sha256": "7ec4834aee123aca85a2d145ca1da30eba42435f73de009518d6262c053b514e"
+    },
+    {
+      "path": "sdk/ontology/actions/enforceKotobaContract.ts",
+      "sha256": "a246c1bc1a81183b8f0c4185fe802e423b7c6e94b7f211587abfc91659ca9e97"
+    },
+    {
+      "path": "sdk/ontology/actions/publishManagonDocument.ts",
+      "sha256": "a135760d0ab49c0b5138016c977622776625b4a083543d201c574a93f41b308f"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyMigrationRecord.ts",
+      "sha256": "48bd0f0d104a49fb751a7f9a155a5350fa6c56c57844d742ca7a4135abbe1aad"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "2f0038a306440f642f02b6c00cba9f1f1e5f8c6596e3085bf2a0015dd0bec752"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "938203a3a7130cb27febea0ccc26b4013b7ee0f5108700b37a8edb3f655a130e"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaContract.ts",
+      "sha256": "40824a3b03d1341873fd9f7dc4976b13bdeec8be1927050b3c0a0863fd159250"
+    },
+    {
+      "path": "sdk/ontology/objects/ManagonDocument.ts",
+      "sha256": "39edcdda507a4746c0fc599af0cd96d61fe0e56ca08ec6a8b3ea5b90d949aeb2"
+    },
+    {
+      "path": "sdk/ontology/objects/MigrationRecord.ts",
+      "sha256": "72c4baa480811ad9b4393fbeb6b6b3e2341c6250b4844287e8435a05703f50ad"
+    },
+    {
+      "path": "sdk/ontology/objects/QuorumNode.ts",
+      "sha256": "9b930e2061459208226cd11f1618dde5da46de99fb50af55851b782e9212772d"
+    },
+    {
+      "path": "sdk/ontology/objects/WorkerDeployment.ts",
+      "sha256": "735004343947a5fdd59533a1a4bfbd73212b3fc8567c1551867e080da13fe47d"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
