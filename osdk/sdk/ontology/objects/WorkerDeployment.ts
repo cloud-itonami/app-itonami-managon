@@ -1,8 +1,9 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MigrationRecord } from './MigrationRecord.js';
 import type { ManagonDocument } from './ManagonDocument.js';
+import type { KotobaContract } from './KotobaContract.js';
+import type { MigrationRecord } from './MigrationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,7 +19,8 @@ import type {
 
 export namespace WorkerDeployment {
   export type PropertyKeys =
-    | 'assetsDirectory'
+    | 'assetsServed'
+    | 'canonicalTargetId'
     | 'compatibilityDate'
     | 'createdAt'
     | 'deployedAt'
@@ -26,23 +28,32 @@ export namespace WorkerDeployment {
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isServingAssets'
+    | 'mainEntry'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'workerName';
 
   export interface Links {
-    readonly hostedDocuments: ManagonDocument.ObjectSet;
-    readonly sourceMigration: $SingleLinkAccessor<MigrationRecord>;
+    readonly governingContract: $SingleLinkAccessor<KotobaContract>;
+    readonly servedDocuments: ManagonDocument.ObjectSet;
+    readonly transitionedWorker: $SingleLinkAccessor<MigrationRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssetsDirectory'
+     *   display name: 'AssetsServed'
      */
-    readonly assetsDirectory: $PropType['string'] | undefined;
+    readonly assetsServed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,9 +99,21 @@ export namespace WorkerDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'IsServingAssets'
+     *   display name: 'MainEntry'
      */
-    readonly isServingAssets: $PropType['boolean'] | undefined;
+    readonly mainEntry: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +162,7 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
     strictProps: WorkerDeployment.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WorkerDeployment';
-    description: 'A Cloudflare Worker deployment configuration for serving Managon assets and endpoints.';
+    description: 'A Cloudflare Worker deployment configuration governing the runtime environment, routing, and resource allocation for Managon services.';
     displayName: 'Worker Deployment';
     icon: {
       type: 'blueprint';
@@ -148,14 +171,15 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostedDocuments: $ObjectMetadata.Link<ManagonDocument, true>;
-      sourceMigration: $ObjectMetadata.Link<MigrationRecord, false>;
+      governingContract: $ObjectMetadata.Link<KotobaContract, false>;
+      servedDocuments: $ObjectMetadata.Link<ManagonDocument, true>;
+      transitionedWorker: $ObjectMetadata.Link<MigrationRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +188,15 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssetsDirectory'
+       *   display name: 'AssetsServed'
        */
-      assetsDirectory: $PropertyDef<'string', 'nullable', 'single'>;
+      assetsServed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,9 +242,21 @@ export interface WorkerDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsServingAssets'
+       *   display name: 'MainEntry'
        */
-      isServingAssets: $PropertyDef<'boolean', 'nullable', 'single'>;
+      mainEntry: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

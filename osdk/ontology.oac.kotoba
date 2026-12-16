@@ -2,107 +2,121 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.managonatonami.ontology
+(ontology cloud.itonami.managonkotodamaontology.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-managon")
-  (:iri-base "https://itonami.cloud/ns/managon-atonami#")
+  (:iri-base "https://itonami.cloud/ns/managon-kotodama-ontology#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :managon-atonami/ManagonDocument
+  (class :managon-kotodama-ontology/ManagonDocument
     (:extends [:kotoba/Resource])
-    (:implements [:managon-atonami/DomainGovernedArtifact])
-    (:primary-key :managon-atonami/entityId)
-    (:required [:managon-atonami/entityId :managon-atonami/kotobaAppId :managon-atonami/documentKind :managon-atonami/embedUrl :managon-atonami/publishedAt :managon-atonami/isPublished])
-    (:invariant "A ManagonDocument must have a valid embedUrl and publishedAt before isPublished can be true.")
-    (:meaning "governing"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :managon-kotodama-ontology/entityId)
+    (:required [:managon-kotodama-ontology/entityId :managon-kotodama-ontology/cid :managon-kotodama-ontology/ipnsPath :managon-kotodama-ontology/publishedAt :managon-kotodama-ontology/documentKind])
+    (:invariant "At least 2 of 3 named nodes (gad, xavier, jacob) must have active=true and a lastHeartbeat within the current epoch for any consensus action")
+    (:meaning "Governs the minimum active node count required for quorum decisions to be valid."))
 
-  (class :managon-atonami/QuorumNode
+  (class :managon-kotodama-ontology/QuorumNode
     (:extends [:kotoba/Resource])
-    (:implements [:managon-atonami/DomainGovernedArtifact])
-    (:primary-key :managon-atonami/entityId)
-    (:required [:managon-atonami/entityId :managon-atonami/nodeName :managon-atonami/ipnsKey :managon-atonami/joinTimestamp :managon-atonami/isActive])
-    (:invariant "A QuorumNode must have a non-empty ipnsKey and isActive=true to participate in anchoring.")
-    (:meaning "participating"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :managon-kotodama-ontology/entityId)
+    (:required [:managon-kotodama-ontology/entityId :managon-kotodama-ontology/nodeName :managon-kotodama-ontology/siteCid :managon-kotodama-ontology/active :managon-kotodama-ontology/lastHeartbeat :managon-kotodama-ontology/consensusWeight])
+    (:invariant "The validationDigest of a ManagonDocument must match the SHA-256 hash computed from its CID content; any mismatch invalidates the document's")
+    (:meaning "Ensures that published documents maintain content-addressable integrity across the IPFS network."))
 
-  (class :managon-atonami/KotobaContract
+  (class :managon-kotodama-ontology/WorkerDeployment
     (:extends [:kotoba/Resource])
-    (:implements [:managon-atonami/DomainGovernedArtifact])
-    (:primary-key :managon-atonami/entityId)
-    (:required [:managon-atonami/entityId :managon-atonami/contractCid :managon-atonami/siteCid :managon-atonami/latestVersion :managon-atonami/isEnforced])
-    (:invariant "A KotobaContract must have both contractCid and siteCid populated before isEnforced can be true.")
-    (:meaning "specifying"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :managon-kotodama-ontology/entityId)
+    (:required [:managon-kotodama-ontology/entityId :managon-kotodama-ontology/workerName :managon-kotodama-ontology/compatibilityDate :managon-kotodama-ontology/mainEntry :managon-kotodama-ontology/assetsServed :managon-kotodama-ontology/deployedAt])
+    (:invariant "A WorkerDeployment with egressPermitted=false must not have any associated ManagonDocument with egressPermitted=true; egress permissions mus")
+    (:meaning "Enforces the Green-Cross ADR-2608130100 egress posture for worker deployments."))
 
-  (class :managon-atonami/MigrationRecord
+  (class :managon-kotodama-ontology/KotobaContract
     (:extends [:kotoba/Resource])
-    (:implements [:managon-atonami/DomainGovernedArtifact])
-    (:primary-key :managon-atonami/entityId)
-    (:required [:managon-atonami/entityId :managon-atonami/migrationType :managon-atonami/sourceSystem :managon-atonami/targetSystem :managon-atonami/executedAt :managon-atonami/isVerified])
-    (:invariant "A MigrationRecord must have both sourceSystem and targetSystem defined before executedAt is set.")
-    (:meaning "tracking"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :managon-kotodama-ontology/entityId)
+    (:required [:managon-kotodama-ontology/entityId :managon-kotodama-ontology/contractId :managon-kotodama-ontology/contractKind :managon-kotodama-ontology/enforcedAt :managon-kotodama-ontology/violationCount :managon-kotodama-ontology/strictMode])
+    (:invariant "A MigrationRecord with verified=true must have both fromState and toState populated, and the verifiedAt timestamp must be strictly after any")
+    (:meaning "Guarantees that migration records represent atomic state transitions."))
 
-  (class :managon-atonami/WorkerDeployment
+  (class :managon-kotodama-ontology/MigrationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:managon-atonami/DomainGovernedArtifact])
-    (:primary-key :managon-atonami/entityId)
-    (:required [:managon-atonami/entityId :managon-atonami/workerName :managon-atonami/compatibilityDate :managon-atonami/assetsDirectory :managon-atonami/deployedAt :managon-atonami/isServingAssets])
-    (:invariant "A WorkerDeployment must have a valid assetsDirectory and compatibilityDate before isServingAssets can be true.")
-    (:meaning "serving"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :managon-kotodama-ontology/entityId)
+    (:required [:managon-kotodama-ontology/entityId :managon-kotodama-ontology/migrationId :managon-kotodama-ontology/fromState :managon-kotodama-ontology/toState :managon-kotodama-ontology/verified :managon-kotodama-ontology/verifiedAt :managon-kotodama-ontology/migrationDigest])
+    (:invariant "No WorkerDeployment may be modified (via deploy-worker-configuration) unless its governing KotobaContract has a violationCount of zero and a")
+    (:meaning "Ensures Kotoba contracts are enforced before dependent artifacts are modified."))
 
-  (relation :managon-atonami/documentAnchoredByQuorum
-    (:from :managon-atonami/ManagonDocument)
-    (:to :managon-atonami/QuorumNode)
-    (:foreign-key :managon-atonami/entityId))
+  (relation :managon-kotodama-ontology/documentPublishedByNode
+    (:from :managon-kotodama-ontology/QuorumNode)
+    (:to :managon-kotodama-ontology/ManagonDocument)
+    (:foreign-key :managon-kotodama-ontology/entityId))
 
-  (relation :managon-atonami/contractGovernsDocument
-    (:from :managon-atonami/KotobaContract)
-    (:to :managon-atonami/ManagonDocument)
-    (:foreign-key :managon-atonami/entityId))
+  (relation :managon-kotodama-ontology/workerServesDocument
+    (:from :managon-kotodama-ontology/WorkerDeployment)
+    (:to :managon-kotodama-ontology/ManagonDocument)
+    (:foreign-key :managon-kotodama-ontology/entityId))
 
-  (relation :managon-atonami/migrationAffectsDeployment
-    (:from :managon-atonami/MigrationRecord)
-    (:to :managon-atonami/WorkerDeployment)
-    (:foreign-key :managon-atonami/entityId))
+  (relation :managon-kotodama-ontology/contractGovernsWorker
+    (:from :managon-kotodama-ontology/KotobaContract)
+    (:to :managon-kotodama-ontology/WorkerDeployment)
+    (:foreign-key :managon-kotodama-ontology/entityId))
 
-  (relation :managon-atonami/quorumNodeSignedContract
-    (:from :managon-atonami/QuorumNode)
-    (:to :managon-atonami/KotobaContract)
-    (:foreign-key :managon-atonami/entityId))
+  (relation :managon-kotodama-ontology/migrationTransitionsWorker
+    (:from :managon-kotodama-ontology/MigrationRecord)
+    (:to :managon-kotodama-ontology/WorkerDeployment)
+    (:foreign-key :managon-kotodama-ontology/entityId))
 
-  (relation :managon-atonami/deploymentHostsDocument
-    (:from :managon-atonami/WorkerDeployment)
-    (:to :managon-atonami/ManagonDocument)
-    (:foreign-key :managon-atonami/entityId))
+  (cross-relation :managon-kotodama-ontology/managonKotodamaOntologyToRepositoryAnchor
+    (:from :managon-kotodama-ontology/ManagonDocument)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :managon-kotodama-ontology/repositoryAnchorId))
 
-  (action :managon-atonami/publish-managon-document
-    (:target :managon-atonami/ManagonDocument)
+  (cross-relation :managon-kotodama-ontology/managonKotodamaOntologyToCanonicalParent
+    (:from :managon-kotodama-ontology/ManagonDocument)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :managon-kotodama-ontology/canonicalTargetId))
+
+  (action :managon-kotodama-ontology/activate-quorum-node
+    (:target :managon-kotodama-ontology/QuorumNode)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Publishes a Managon document artifact to IPFS and anchors it via IPNS through the active quorum."))
+    (:meaning "Activates a quorum node, setting its active flag to true and recording the current timestamp as the last heartbeat. Requires the node to be in an inactive state."))
 
-  (action :managon-atonami/activate-quorum-node
-    (:target :managon-atonami/QuorumNode)
+  (action :managon-kotodama-ontology/deploy-worker-configuration
+    (:target :managon-kotodama-ontology/WorkerDeployment)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Activates a quorum node for participation in document anchoring and contract signing."))
+    (:meaning "Applies a new worker deployment configuration, updating the compatibility date, entry module, and asset-serving posture. Records the deployment timestamp."))
 
-  (action :managon-atonami/enforce-kotoba-contract
-    (:target :managon-atonami/KotobaContract)
+  (action :managon-kotodama-ontology/enforce-kotoba-contract
+    (:target :managon-kotodama-ontology/KotobaContract)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Enables enforcement of a Kotoba S-form contract against governed document artifacts."))
+    (:meaning "Runs invariant checks against the Kotoba S-form contract and increments the violation count if any invariants are breached. Updates the enforcedAt timestamp."))
 
-  (action :managon-atonami/verify-migration-record
-    (:target :managon-atonami/MigrationRecord)
+  (action :managon-kotodama-ontology/publish-managon-document
+    (:target :managon-kotodama-ontology/ManagonDocument)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks a migration record as verified after post-execution validation."))
+    (:meaning "Publishes a document artifact to IPFS, assigning a CID and IPNS path, and recording the publication timestamp. Requires the document to be in draft state."))
 
-  (action :managon-atonami/deploy-worker-configuration
-    (:target :managon-atonami/WorkerDeployment)
+  (action :managon-kotodama-ontology/verify-migration-record
+    (:target :managon-kotodama-ontology/MigrationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Deploys or updates a Cloudflare Worker configuration for Managon asset serving."))
+    (:meaning "Marks a migration record as verified, setting the verified flag to true and recording the verification timestamp. Requires the migration to be in pending-verification state."))
 
 )

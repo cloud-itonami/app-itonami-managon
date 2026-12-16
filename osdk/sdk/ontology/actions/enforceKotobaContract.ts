@@ -11,8 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace enforceKotobaContract {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    contractCid: {
-      displayName: 'ContractCid';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    contractId: {
+      displayName: 'ContractId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    contractKind: {
+      displayName: 'ContractKind';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -28,6 +40,12 @@ export namespace enforceKotobaContract {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    enforcedAt: {
+      displayName: 'EnforcedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     entityId: {
       displayName: 'EntityId';
@@ -47,23 +65,23 @@ export namespace enforceKotobaContract {
       nullable: false;
       type: 'string';
     };
-    isEnforced: {
-      displayName: 'IsEnforced';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    strictMode: {
+      displayName: 'StrictMode';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
-    };
-    latestVersion: {
-      displayName: 'LatestVersion';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    siteCid: {
-      displayName: 'SiteCid';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -77,17 +95,29 @@ export namespace enforceKotobaContract {
       nullable: false;
       type: 'string';
     };
+    violationCount: {
+      displayName: 'ViolationCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
   };
 
   /**
-   * Enables enforcement of a Kotoba S-form contract against governed document artifacts.
+   * Runs invariant checks against the Kotoba S-form contract and increments the violation count if any invariants are breached. Updates the enforcedAt timestamp.
    */
   export interface Params {
-    readonly contractCid: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly contractId: ActionParam.PrimitiveType<'string'>;
+
+    readonly contractKind: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly enforcedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -95,21 +125,23 @@ export namespace enforceKotobaContract {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isEnforced?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly latestVersion: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly siteCid: ActionParam.PrimitiveType<'string'>;
+    readonly strictMode?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly violationCount?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Enables enforcement of a Kotoba S-form contract against governed document artifacts.
+     * Runs invariant checks against the Kotoba S-form contract and increments the violation count if any invariants are breached. Updates the enforcedAt timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: enforceKotobaContract.Params,
@@ -124,28 +156,32 @@ export namespace enforceKotobaContract {
 }
 
 /**
- * Enables enforcement of a Kotoba S-form contract against governed document artifacts.
+ * Runs invariant checks against the Kotoba S-form contract and increments the violation count if any invariants are breached. Updates the enforcedAt timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} contractCid
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} contractId
+ * @param {ActionParam.PrimitiveType<"string">} contractKind
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"timestamp">} enforcedAt
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isEnforced]
- * @param {ActionParam.PrimitiveType<"string">} latestVersion
- * @param {ActionParam.PrimitiveType<"string">} siteCid
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [strictMode]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"integer">} [violationCount]
  */
 export interface enforceKotobaContract extends ActionDefinition<enforceKotobaContract.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'enforceKotobaContract';
-    description: 'Enables enforcement of a Kotoba S-form contract against governed document artifacts.';
+    description: 'Runs invariant checks against the Kotoba S-form contract and increments the violation count if any invariants are breached. Updates the enforcedAt timestamp.';
     displayName: 'Enforce Kotoba Contract';
     modifiedEntities: {
       KotobaContract: {

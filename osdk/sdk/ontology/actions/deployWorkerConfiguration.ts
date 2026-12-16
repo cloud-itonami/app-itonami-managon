@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployWorkerConfiguration {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    assetsDirectory: {
-      displayName: 'AssetsDirectory';
+    assetsServed: {
+      displayName: 'AssetsServed';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     compatibilityDate: {
@@ -59,11 +65,23 @@ export namespace deployWorkerConfiguration {
       nullable: false;
       type: 'string';
     };
-    isServingAssets: {
-      displayName: 'IsServingAssets';
+    mainEntry: {
+      displayName: 'MainEntry';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +104,12 @@ export namespace deployWorkerConfiguration {
   };
 
   /**
-   * Deploys or updates a Cloudflare Worker configuration for Managon asset serving.
+   * Applies a new worker deployment configuration, updating the compatibility date, entry module, and asset-serving posture. Records the deployment timestamp.
    */
   export interface Params {
-    readonly assetsDirectory: ActionParam.PrimitiveType<'string'>;
+    readonly assetsServed?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly compatibilityDate: ActionParam.PrimitiveType<'string'>;
 
@@ -105,7 +125,11 @@ export namespace deployWorkerConfiguration {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isServingAssets?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly mainEntry: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace deployWorkerConfiguration {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Deploys or updates a Cloudflare Worker configuration for Managon asset serving.
+     * Applies a new worker deployment configuration, updating the compatibility date, entry module, and asset-serving posture. Records the deployment timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployWorkerConfiguration.Params,
@@ -132,13 +156,14 @@ export namespace deployWorkerConfiguration {
 }
 
 /**
- * Deploys or updates a Cloudflare Worker configuration for Managon asset serving.
+ * Applies a new worker deployment configuration, updating the compatibility date, entry module, and asset-serving posture. Records the deployment timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} assetsDirectory
+ * @param {ActionParam.PrimitiveType<"boolean">} [assetsServed]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} compatibilityDate
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
@@ -146,7 +171,9 @@ export namespace deployWorkerConfiguration {
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isServingAssets]
+ * @param {ActionParam.PrimitiveType<"string">} mainEntry
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} workerName
@@ -154,7 +181,7 @@ export namespace deployWorkerConfiguration {
 export interface deployWorkerConfiguration extends ActionDefinition<deployWorkerConfiguration.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployWorkerConfiguration';
-    description: 'Deploys or updates a Cloudflare Worker configuration for Managon asset serving.';
+    description: 'Applies a new worker deployment configuration, updating the compatibility date, entry module, and asset-serving posture. Records the deployment timestamp.';
     displayName: 'Deploy Worker Configuration';
     modifiedEntities: {
       WorkerDeployment: {

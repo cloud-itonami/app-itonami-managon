@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishManagonDocument {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    cid: {
+      displayName: 'Cid';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -20,7 +32,7 @@ export namespace publishManagonDocument {
     documentKind: {
       displayName: 'DocumentKind';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     egressPermitted: {
@@ -28,12 +40,6 @@ export namespace publishManagonDocument {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    embedUrl: {
-      displayName: 'EmbedUrl';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
     };
     entityId: {
       displayName: 'EntityId';
@@ -53,23 +59,29 @@ export namespace publishManagonDocument {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    kotobaAppId: {
-      displayName: 'KotobaAppId';
+    ipnsPath: {
+      displayName: 'IpnsPath';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     publishedAt: {
       displayName: 'PublishedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,16 +98,18 @@ export namespace publishManagonDocument {
   };
 
   /**
-   * Publishes a Managon document artifact to IPFS and anchors it via IPNS through the active quorum.
+   * Publishes a document artifact to IPFS, assigning a CID and IPNS path, and recording the publication timestamp. Requires the document to be in draft state.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly cid: ActionParam.PrimitiveType<'string'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly documentKind: ActionParam.PrimitiveType<'string'>;
+    readonly documentKind?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly embedUrl: ActionParam.PrimitiveType<'string'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -103,11 +117,13 @@ export namespace publishManagonDocument {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ipnsPath: ActionParam.PrimitiveType<'string'>;
 
-    readonly kotobaAppId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace publishManagonDocument {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Publishes a Managon document artifact to IPFS and anchors it via IPNS through the active quorum.
+     * Publishes a document artifact to IPFS, assigning a CID and IPNS path, and recording the publication timestamp. Requires the document to be in draft state.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishManagonDocument.Params,
@@ -132,29 +148,31 @@ export namespace publishManagonDocument {
 }
 
 /**
- * Publishes a Managon document artifact to IPFS and anchors it via IPNS through the active quorum.
+ * Publishes a document artifact to IPFS, assigning a CID and IPNS path, and recording the publication timestamp. Requires the document to be in draft state.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} cid
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} documentKind
+ * @param {ActionParam.PrimitiveType<"string">} [documentKind]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} embedUrl
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} kotobaAppId
- * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} ipnsPath
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface publishManagonDocument extends ActionDefinition<publishManagonDocument.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishManagonDocument';
-    description: 'Publishes a Managon document artifact to IPFS and anchors it via IPNS through the active quorum.';
+    description: 'Publishes a document artifact to IPFS, assigning a CID and IPNS path, and recording the publication timestamp. Requires the document to be in draft state.';
     displayName: 'Publish Managon Document';
     modifiedEntities: {
       ManagonDocument: {

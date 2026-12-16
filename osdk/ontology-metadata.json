@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-quorum-node": {
       "apiName": "activate-quorum-node",
-      "description": "Activates a quorum node for participation in document anchoring and contract signing.",
+      "description": "Activates a quorum node, setting its active flag to true and recording the current timestamp as the last heartbeat. Requires the node to be in an inactive state.",
       "displayName": "Activate Quorum Node",
       "operations": [
         {
@@ -11,6 +11,33 @@
         }
       ],
       "parameters": {
+        "active": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Active",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "consensusWeight": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ConsensusWeight",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -100,31 +127,13 @@
             }
           }
         },
-        "ipnsKey": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "IpnsKey",
-          "required": true,
-          "typeClasses": []
-        },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "joinTimestamp": {
+        "lastHeartbeat": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "JoinTimestamp",
-          "required": true,
+          "displayName": "LastHeartbeat",
+          "required": false,
           "typeClasses": []
         },
         "nodeName": {
@@ -133,6 +142,33 @@
           },
           "description": "",
           "displayName": "NodeName",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "siteCid": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SiteCid",
           "required": true,
           "typeClasses": []
         },
@@ -160,7 +196,7 @@
     },
     "deploy-worker-configuration": {
       "apiName": "deploy-worker-configuration",
-      "description": "Deploys or updates a Cloudflare Worker configuration for Managon asset serving.",
+      "description": "Applies a new worker deployment configuration, updating the compatibility date, entry module, and asset-serving posture. Records the deployment timestamp.",
       "displayName": "Deploy Worker Configuration",
       "operations": [
         {
@@ -169,13 +205,22 @@
         }
       ],
       "parameters": {
-        "assetsDirectory": {
+        "assetsServed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "AssetsServed",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AssetsDirectory",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "compatibilityDate": {
@@ -285,12 +330,30 @@
             }
           }
         },
-        "isServingAssets": {
+        "mainEntry": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsServingAssets",
+          "displayName": "MainEntry",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -327,7 +390,7 @@
     },
     "enforce-kotoba-contract": {
       "apiName": "enforce-kotoba-contract",
-      "description": "Enables enforcement of a Kotoba S-form contract against governed document artifacts.",
+      "description": "Runs invariant checks against the Kotoba S-form contract and increments the violation count if any invariants are breached. Updates the enforcedAt timestamp.",
       "displayName": "Enforce Kotoba Contract",
       "operations": [
         {
@@ -336,12 +399,30 @@
         }
       ],
       "parameters": {
-        "contractCid": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ContractCid",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "contractId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContractId",
+          "required": true,
+          "typeClasses": []
+        },
+        "contractKind": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContractKind",
           "required": true,
           "typeClasses": []
         },
@@ -360,6 +441,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "enforcedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "EnforcedAt",
           "required": true,
           "typeClasses": []
         },
@@ -434,31 +524,31 @@
             }
           }
         },
-        "isEnforced": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "strictMode": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsEnforced",
+          "displayName": "StrictMode",
           "required": false,
-          "typeClasses": []
-        },
-        "latestVersion": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "LatestVersion",
-          "required": true,
-          "typeClasses": []
-        },
-        "siteCid": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SiteCid",
-          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -478,6 +568,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "violationCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ViolationCount",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.enforce-kotoba-contract",
@@ -485,7 +584,7 @@
     },
     "publish-managon-document": {
       "apiName": "publish-managon-document",
-      "description": "Publishes a Managon document artifact to IPFS and anchors it via IPNS through the active quorum.",
+      "description": "Publishes a document artifact to IPFS, assigning a CID and IPNS path, and recording the publication timestamp. Requires the document to be in draft state.",
       "displayName": "Publish Managon Document",
       "operations": [
         {
@@ -494,6 +593,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "cid": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Cid",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -509,7 +626,7 @@
           },
           "description": "",
           "displayName": "DocumentKind",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -518,15 +635,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "embedUrl": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EmbedUrl",
           "required": true,
           "typeClasses": []
         },
@@ -601,22 +709,22 @@
             }
           }
         },
-        "isPublished": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPublished",
-          "required": false,
-          "typeClasses": []
-        },
-        "kotobaAppId": {
+        "ipnsPath": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "KotobaAppId",
+          "displayName": "IpnsPath",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "publishedAt": {
@@ -625,6 +733,15 @@
           },
           "description": "",
           "displayName": "PublishedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -652,7 +769,7 @@
     },
     "verify-migration-record": {
       "apiName": "verify-migration-record",
-      "description": "Marks a migration record as verified after post-execution validation.",
+      "description": "Marks a migration record as verified, setting the verified flag to true and recording the verification timestamp. Requires the migration to be in pending-verification state.",
       "displayName": "Verify Migration Record",
       "operations": [
         {
@@ -661,6 +778,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -686,15 +812,6 @@
           "description": "",
           "displayName": "EntityId",
           "required": true,
-          "typeClasses": []
-        },
-        "executedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ExecutedAt",
-          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -723,6 +840,15 @@
               }
             }
           }
+        },
+        "fromState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FromState",
+          "required": true,
+          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -759,39 +885,48 @@
             }
           }
         },
-        "isVerified": {
+        "migrationDigest": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsVerified",
+          "displayName": "MigrationDigest",
           "required": false,
           "typeClasses": []
         },
-        "migrationType": {
+        "migrationId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MigrationType",
+          "displayName": "MigrationId",
           "required": true,
           "typeClasses": []
         },
-        "sourceSystem": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceSystem",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "targetSystem": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TargetSystem",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "toState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ToState",
           "required": true,
           "typeClasses": []
         },
@@ -812,6 +947,24 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "verified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Verified",
+          "required": false,
+          "typeClasses": []
+        },
+        "verifiedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "VerifiedAt",
+          "required": false,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.verify-migration-record",
@@ -820,117 +973,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-managon under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "KotobaContract": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -939,20 +1084,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "governedDocuments",
+          "apiName": "governedWorkers",
           "cardinality": "MANY",
-          "displayName": "governedDocuments",
-          "linkTypeRid": "ri.KotobaContract.contract-governs-document.ManagonDocument",
-          "objectTypeApiName": "ManagonDocument",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "signingNodes",
-          "cardinality": "ONE",
-          "displayName": "signingNodes",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.QuorumNode.quorum-node-signed-contract.KotobaContract",
-          "objectTypeApiName": "QuorumNode",
+          "displayName": "governedWorkers",
+          "linkTypeRid": "ri.KotobaContract.contract-governs-worker.WorkerDeployment",
+          "objectTypeApiName": "WorkerDeployment",
           "status": "ACTIVE"
         }
       ],
@@ -960,7 +1096,7 @@
         "aliases": [],
         "apiName": "KotobaContract",
         "datasources": [],
-        "description": "A Kotoba S-form contract specification governing document lifecycle and access.",
+        "description": "A Kotoba S-form specification defining the structural and behavioral invariants that govern ontology artifacts and their interactions.",
         "displayName": "Kotoba Contract",
         "icon": {
           "color": "#2D72D2",
@@ -970,12 +1106,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "contractCid": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ContractCid",
-            "rid": "ri.KotobaContract.contractCid",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaContract.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contractId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContractId",
+            "rid": "ri.KotobaContract.contractId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contractKind": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContractKind",
+            "rid": "ri.KotobaContract.contractKind",
             "status": {
               "type": "active"
             },
@@ -1000,6 +1160,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.KotobaContract.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "enforcedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "EnforcedAt",
+            "rid": "ri.KotobaContract.enforcedAt",
             "status": {
               "type": "active"
             },
@@ -1042,36 +1214,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isEnforced": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaContract.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaContract.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "strictMode": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsEnforced",
-            "rid": "ri.KotobaContract.isEnforced",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "latestVersion": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "LatestVersion",
-            "rid": "ri.KotobaContract.latestVersion",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "siteCid": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SiteCid",
-            "rid": "ri.KotobaContract.siteCid",
+            "displayName": "StrictMode",
+            "rid": "ri.KotobaContract.strictMode",
             "status": {
               "type": "active"
             },
@@ -1101,6 +1273,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "violationCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ViolationCount",
+            "rid": "ri.KotobaContract.violationCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.KotobaContract",
@@ -1112,7 +1296,7 @@
     "ManagonDocument": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1121,29 +1305,39 @@
       },
       "linkTypes": [
         {
-          "apiName": "anchoringNodes",
-          "cardinality": "MANY",
-          "displayName": "anchoringNodes",
-          "linkTypeRid": "ri.ManagonDocument.document-anchored-by-quorum.QuorumNode",
+          "apiName": "publishingNodes",
+          "cardinality": "ONE",
+          "displayName": "publishingNodes",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.QuorumNode.document-published-by-node.ManagonDocument",
           "objectTypeApiName": "QuorumNode",
           "status": "ACTIVE"
         },
         {
-          "apiName": "governingContract",
+          "apiName": "servingWorker",
           "cardinality": "ONE",
-          "displayName": "governingContract",
+          "displayName": "servingWorker",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KotobaContract.contract-governs-document.ManagonDocument",
-          "objectTypeApiName": "KotobaContract",
+          "linkTypeRid": "ri.WorkerDeployment.worker-serves-document.ManagonDocument",
+          "objectTypeApiName": "WorkerDeployment",
           "status": "ACTIVE"
         },
         {
-          "apiName": "hostingDeployment",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "hostingDeployment",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WorkerDeployment.deployment-hosts-document.ManagonDocument",
-          "objectTypeApiName": "WorkerDeployment",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.managon-kotodama-ontology-to-repository-anchor.ManagonDocument",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.managon-kotodama-ontology-to-canonical-parent.ManagonDocument",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1151,7 +1345,7 @@
         "aliases": [],
         "apiName": "ManagonDocument",
         "datasources": [],
-        "description": "A Kotoba S-form document artifact published to IPFS and anchored via IPNS.",
+        "description": "A versioned document artifact published to IPFS via the Kotodama network, representing the canonical content record for the Managon application.",
         "displayName": "Managon Document",
         "icon": {
           "color": "#2D72D2",
@@ -1161,6 +1355,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ManagonDocument.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cid": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Cid",
+            "rid": "ri.ManagonDocument.cid",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1191,18 +1409,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.ManagonDocument.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "embedUrl": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EmbedUrl",
-            "rid": "ri.ManagonDocument.embedUrl",
             "status": {
               "type": "active"
             },
@@ -1245,24 +1451,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
+          "ipnsPath": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsPublished",
-            "rid": "ri.ManagonDocument.isPublished",
+            "displayName": "IpnsPath",
+            "rid": "ri.ManagonDocument.ipnsPath",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "kotobaAppId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "KotobaAppId",
-            "rid": "ri.ManagonDocument.kotobaAppId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ManagonDocument.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1275,6 +1481,18 @@
             },
             "displayName": "PublishedAt",
             "rid": "ri.ManagonDocument.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ManagonDocument.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1315,7 +1533,7 @@
     "MigrationRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1324,10 +1542,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "affectedDeployments",
+          "apiName": "transitions",
           "cardinality": "MANY",
-          "displayName": "affectedDeployments",
-          "linkTypeRid": "ri.MigrationRecord.migration-affects-deployment.WorkerDeployment",
+          "displayName": "transitions",
+          "linkTypeRid": "ri.MigrationRecord.migration-transitions-worker.WorkerDeployment",
           "objectTypeApiName": "WorkerDeployment",
           "status": "ACTIVE"
         }
@@ -1336,7 +1554,7 @@
         "aliases": [],
         "apiName": "MigrationRecord",
         "datasources": [],
-        "description": "A record of a data or infrastructure migration event within the Managon system.",
+        "description": "An auditable record of a schema or deployment migration, tracking state transitions and verification outcomes across the Managon platform.",
         "displayName": "Migration Record",
         "icon": {
           "color": "#2D72D2",
@@ -1346,6 +1564,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MigrationRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1382,24 +1612,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "executedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "ExecutedAt",
-            "rid": "ri.MigrationRecord.executedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
             },
             "displayName": "ExecutionMode",
             "rid": "ri.MigrationRecord.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "fromState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FromState",
+            "rid": "ri.MigrationRecord.fromState",
             "status": {
               "type": "active"
             },
@@ -1418,48 +1648,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
+          "migrationDigest": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.MigrationRecord.isVerified",
+            "displayName": "MigrationDigest",
+            "rid": "ri.MigrationRecord.migrationDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "migrationType": {
+          "migrationId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MigrationType",
-            "rid": "ri.MigrationRecord.migrationType",
+            "displayName": "MigrationId",
+            "rid": "ri.MigrationRecord.migrationId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceSystem": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceSystem",
-            "rid": "ri.MigrationRecord.sourceSystem",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MigrationRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetSystem": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetSystem",
-            "rid": "ri.MigrationRecord.targetSystem",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MigrationRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "toState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ToState",
+            "rid": "ri.MigrationRecord.toState",
             "status": {
               "type": "active"
             },
@@ -1489,6 +1731,30 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "verified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Verified",
+            "rid": "ri.MigrationRecord.verified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verifiedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "VerifiedAt",
+            "rid": "ri.MigrationRecord.verifiedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.MigrationRecord",
@@ -1500,7 +1766,7 @@
     "QuorumNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1509,20 +1775,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "anchoredDocuments",
-          "cardinality": "ONE",
-          "displayName": "anchoredDocuments",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ManagonDocument.document-anchored-by-quorum.QuorumNode",
-          "objectTypeApiName": "ManagonDocument",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "signedContracts",
+          "apiName": "publishedDocuments",
           "cardinality": "MANY",
-          "displayName": "signedContracts",
-          "linkTypeRid": "ri.QuorumNode.quorum-node-signed-contract.KotobaContract",
-          "objectTypeApiName": "KotobaContract",
+          "displayName": "publishedDocuments",
+          "linkTypeRid": "ri.QuorumNode.document-published-by-node.ManagonDocument",
+          "objectTypeApiName": "ManagonDocument",
           "status": "ACTIVE"
         }
       ],
@@ -1530,7 +1787,7 @@
         "aliases": [],
         "apiName": "QuorumNode",
         "datasources": [],
-        "description": "An individual IPFS node participating in the Managon quorum for content anchoring.",
+        "description": "A named node in the Kotodama quorum responsible for consensus participation and document replication across the distributed network.",
         "displayName": "Quorum Node",
         "icon": {
           "color": "#2D72D2",
@@ -1540,6 +1797,42 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "active": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Active",
+            "rid": "ri.QuorumNode.active",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.QuorumNode.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "consensusWeight": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ConsensusWeight",
+            "rid": "ri.QuorumNode.consensusWeight",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1600,36 +1893,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "ipnsKey": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "IpnsKey",
-            "rid": "ri.QuorumNode.ipnsKey",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.QuorumNode.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "joinTimestamp": {
+          "lastHeartbeat": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "JoinTimestamp",
-            "rid": "ri.QuorumNode.joinTimestamp",
+            "displayName": "LastHeartbeat",
+            "rid": "ri.QuorumNode.lastHeartbeat",
             "status": {
               "type": "active"
             },
@@ -1642,6 +1911,42 @@
             },
             "displayName": "NodeName",
             "rid": "ri.QuorumNode.nodeName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.QuorumNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.QuorumNode.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "siteCid": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SiteCid",
+            "rid": "ri.QuorumNode.siteCid",
             "status": {
               "type": "active"
             },
@@ -1682,7 +1987,7 @@
     "WorkerDeployment": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1691,20 +1996,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceMigration",
-          "cardinality": "ONE",
-          "displayName": "sourceMigration",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MigrationRecord.migration-affects-deployment.WorkerDeployment",
-          "objectTypeApiName": "MigrationRecord",
+          "apiName": "servedDocuments",
+          "cardinality": "MANY",
+          "displayName": "servedDocuments",
+          "linkTypeRid": "ri.WorkerDeployment.worker-serves-document.ManagonDocument",
+          "objectTypeApiName": "ManagonDocument",
           "status": "ACTIVE"
         },
         {
-          "apiName": "hostedDocuments",
-          "cardinality": "MANY",
-          "displayName": "hostedDocuments",
-          "linkTypeRid": "ri.WorkerDeployment.deployment-hosts-document.ManagonDocument",
-          "objectTypeApiName": "ManagonDocument",
+          "apiName": "governingContract",
+          "cardinality": "ONE",
+          "displayName": "governingContract",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KotobaContract.contract-governs-worker.WorkerDeployment",
+          "objectTypeApiName": "KotobaContract",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "transitionedWorker",
+          "cardinality": "ONE",
+          "displayName": "transitionedWorker",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.MigrationRecord.migration-transitions-worker.WorkerDeployment",
+          "objectTypeApiName": "MigrationRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1712,7 +2026,7 @@
         "aliases": [],
         "apiName": "WorkerDeployment",
         "datasources": [],
-        "description": "A Cloudflare Worker deployment configuration for serving Managon assets and endpoints.",
+        "description": "A Cloudflare Worker deployment configuration governing the runtime environment, routing, and resource allocation for Managon services.",
         "displayName": "Worker Deployment",
         "icon": {
           "color": "#2D72D2",
@@ -1722,12 +2036,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "assetsDirectory": {
+          "assetsServed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "AssetsServed",
+            "rid": "ri.WorkerDeployment.assetsServed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AssetsDirectory",
-            "rid": "ri.WorkerDeployment.assetsDirectory",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WorkerDeployment.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1818,12 +2144,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isServingAssets": {
+          "mainEntry": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsServingAssets",
-            "rid": "ri.WorkerDeployment.isServingAssets",
+            "displayName": "MainEntry",
+            "rid": "ri.WorkerDeployment.mainEntry",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WorkerDeployment.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WorkerDeployment.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1872,54 +2222,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "managonKotodamaOntologyGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "managonKotodamaOntologyGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.managon-kotodama-ontology-to-repository-anchor.ManagonDocument",
+          "objectTypeApiName": "ManagonDocument",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "managonKotodamaOntologyDomainItems",
+          "cardinality": "MANY",
+          "displayName": "managonKotodamaOntologyDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.managon-kotodama-ontology-to-canonical-parent.ManagonDocument",
+          "objectTypeApiName": "ManagonDocument",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiManagon",
-    "description": "Ontology for the Managon IPFS/IPNS document publishing pipeline, covering content artifacts, node quorums, and Kotoba S-form contracts.",
-    "displayName": "Managon Atonami Ontology",
+    "description": "A Palantir Foundry ontology governing distributed worker deployments, quorum consensus, Kotoba S-form contract enforcement, and IPFS-backed document lifecycle for the cloud-itonami Managon application",
+    "displayName": "Managon Kotodama Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-managon-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
