@@ -17,24 +17,34 @@ import type {
 
 export namespace MigrationRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'executedAt'
     | 'executionMode'
+    | 'fromState'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'migrationType'
-    | 'sourceSystem'
-    | 'targetSystem'
+    | 'migrationDigest'
+    | 'migrationId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'toState'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verified'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly affectedDeployments: WorkerDeployment.ObjectSet;
+    readonly transitions: WorkerDeployment.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,15 +66,15 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutedAt'
-     */
-    readonly executedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FromState'
+     */
+    readonly fromState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +84,33 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'MigrationDigest'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly migrationDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationType'
+     *   display name: 'MigrationId'
      */
-    readonly migrationType: $PropType['string'] | undefined;
+    readonly migrationId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceSystem'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceSystem: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetSystem'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetSystem: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ToState'
+     */
+    readonly toState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +123,18 @@ export namespace MigrationRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Verified'
+     */
+    readonly verified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +165,7 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     strictProps: MigrationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationRecord';
-    description: 'A record of a data or infrastructure migration event within the Managon system.';
+    description: 'An auditable record of a schema or deployment migration, tracking state transitions and verification outcomes across the Managon platform.';
     displayName: 'Migration Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,24 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      affectedDeployments: $ObjectMetadata.Link<WorkerDeployment, true>;
+      transitions: $ObjectMetadata.Link<WorkerDeployment, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,15 +213,15 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutedAt'
-       */
-      executedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FromState'
+       */
+      fromState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +231,33 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'MigrationDigest'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      migrationDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationType'
+       *   display name: 'MigrationId'
        */
-      migrationType: $PropertyDef<'string', 'nullable', 'single'>;
+      migrationId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceSystem'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceSystem: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetSystem'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetSystem: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ToState'
+       */
+      toState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +270,18 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Verified'
+       */
+      verified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.MigrationRecord';
     status: 'ACTIVE';

@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ManagonDocument } from './ManagonDocument.js';
-import type { KotobaContract } from './KotobaContract.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +17,45 @@ import type {
 
 export namespace QuorumNode {
   export type PropertyKeys =
+    | 'active'
+    | 'canonicalTargetId'
+    | 'consensusWeight'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'ipnsKey'
-    | 'isActive'
-    | 'joinTimestamp'
+    | 'lastHeartbeat'
     | 'nodeName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'siteCid'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly anchoredDocuments: $SingleLinkAccessor<ManagonDocument>;
-    readonly signedContracts: KotobaContract.ObjectSet;
+    readonly publishedDocuments: ManagonDocument.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'Active'
+     */
+    readonly active: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConsensusWeight'
+     */
+    readonly consensusWeight: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -69,27 +89,33 @@ export namespace QuorumNode {
     /**
      *   property status: active
      *
-     *   display name: 'IpnsKey'
+     *   display name: 'LastHeartbeat'
      */
-    readonly ipnsKey: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IsActive'
-     */
-    readonly isActive: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'JoinTimestamp'
-     */
-    readonly joinTimestamp: $PropType['timestamp'] | undefined;
+    readonly lastHeartbeat: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'NodeName'
      */
     readonly nodeName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SiteCid'
+     */
+    readonly siteCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +158,7 @@ export interface QuorumNode extends $ObjectTypeDefinition {
     strictProps: QuorumNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'QuorumNode';
-    description: 'An individual IPFS node participating in the Managon quorum for content anchoring.';
+    description: 'A named node in the Kotodama quorum responsible for consensus participation and document replication across the distributed network.';
     displayName: 'Quorum Node';
     icon: {
       type: 'blueprint';
@@ -141,19 +167,36 @@ export interface QuorumNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      anchoredDocuments: $ObjectMetadata.Link<ManagonDocument, false>;
-      signedContracts: $ObjectMetadata.Link<KotobaContract, true>;
+      publishedDocuments: $ObjectMetadata.Link<ManagonDocument, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'Active'
+       */
+      active: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConsensusWeight'
+       */
+      consensusWeight: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -187,27 +230,33 @@ export interface QuorumNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IpnsKey'
+       *   display name: 'LastHeartbeat'
        */
-      ipnsKey: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IsActive'
-       */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'JoinTimestamp'
-       */
-      joinTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastHeartbeat: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'NodeName'
        */
       nodeName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SiteCid'
+       */
+      siteCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

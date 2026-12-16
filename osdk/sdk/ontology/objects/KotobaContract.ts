@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { ManagonDocument } from './ManagonDocument.js';
-import type { QuorumNode } from './QuorumNode.js';
+import type { WorkerDeployment } from './WorkerDeployment.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,30 +17,45 @@ import type {
 
 export namespace KotobaContract {
   export type PropertyKeys =
-    | 'contractCid'
+    | 'canonicalTargetId'
+    | 'contractId'
+    | 'contractKind'
     | 'createdAt'
     | 'egressPermitted'
+    | 'enforcedAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEnforced'
-    | 'latestVersion'
-    | 'siteCid'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'strictMode'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'violationCount';
 
   export interface Links {
-    readonly governedDocuments: ManagonDocument.ObjectSet;
-    readonly signingNodes: $SingleLinkAccessor<QuorumNode>;
+    readonly governedWorkers: WorkerDeployment.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContractCid'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contractCid: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContractId'
+     */
+    readonly contractId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContractKind'
+     */
+    readonly contractKind: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,6 +68,12 @@ export namespace KotobaContract {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EnforcedAt'
+     */
+    readonly enforcedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -75,21 +95,21 @@ export namespace KotobaContract {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnforced'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isEnforced: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LatestVersion'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly latestVersion: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SiteCid'
+     *   display name: 'StrictMode'
      */
-    readonly siteCid: $PropType['string'] | undefined;
+    readonly strictMode: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -102,6 +122,12 @@ export namespace KotobaContract {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ViolationCount'
+     */
+    readonly violationCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -132,7 +158,7 @@ export interface KotobaContract extends $ObjectTypeDefinition {
     strictProps: KotobaContract.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaContract';
-    description: 'A Kotoba S-form contract specification governing document lifecycle and access.';
+    description: 'A Kotoba S-form specification defining the structural and behavioral invariants that govern ontology artifacts and their interactions.';
     displayName: 'Kotoba Contract';
     icon: {
       type: 'blueprint';
@@ -141,14 +167,13 @@ export interface KotobaContract extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedDocuments: $ObjectMetadata.Link<ManagonDocument, true>;
-      signingNodes: $ObjectMetadata.Link<QuorumNode, false>;
+      governedWorkers: $ObjectMetadata.Link<WorkerDeployment, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,9 +182,21 @@ export interface KotobaContract extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ContractCid'
+       *   display name: 'CanonicalTargetId'
        */
-      contractCid: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContractId'
+       */
+      contractId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContractKind'
+       */
+      contractKind: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,6 +209,12 @@ export interface KotobaContract extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EnforcedAt'
+       */
+      enforcedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -193,21 +236,21 @@ export interface KotobaContract extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnforced'
+       *   display name: 'OntologyVerificationState'
        */
-      isEnforced: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LatestVersion'
+       *   display name: 'RepositoryAnchorId'
        */
-      latestVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SiteCid'
+       *   display name: 'StrictMode'
        */
-      siteCid: $PropertyDef<'string', 'nullable', 'single'>;
+      strictMode: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,6 +263,12 @@ export interface KotobaContract extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ViolationCount'
+       */
+      violationCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.KotobaContract';
     status: 'ACTIVE';

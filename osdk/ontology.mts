@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-managon under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,23 @@ export const objManagonDocument = defineObject({
   apiName: "ManagonDocument",
   displayName: "Managon Document",
   pluralDisplayName: "Managon Documents",
-  description: "A Kotoba S-form document artifact published to IPFS and anchored via IPNS.",
+  description: "A versioned document artifact published to IPFS via the Kotodama network, representing the canonical content record for the Managon application.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    kotobaAppId: str(),
-    documentKind: str(),
-    embedUrl: str(),
+    cid: str(),
+    ipnsPath: str(),
     publishedAt: ts(),
-    isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    documentKind: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,67 +154,24 @@ export const objQuorumNode = defineObject({
   apiName: "QuorumNode",
   displayName: "Quorum Node",
   pluralDisplayName: "Quorum Nodes",
-  description: "An individual IPFS node participating in the Managon quorum for content anchoring.",
+  description: "A named node in the Kotodama quorum responsible for consensus participation and document replication across the distributed network.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     nodeName: str(),
-    ipnsKey: str(),
-    joinTimestamp: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKotobaContract = defineObject({
-  apiName: "KotobaContract",
-  displayName: "Kotoba Contract",
-  pluralDisplayName: "Kotoba Contracts",
-  description: "A Kotoba S-form contract specification governing document lifecycle and access.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    contractCid: str(),
     siteCid: str(),
-    latestVersion: str(),
-    isEnforced: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMigrationRecord = defineObject({
-  apiName: "MigrationRecord",
-  displayName: "Migration Record",
-  pluralDisplayName: "Migration Records",
-  description: "A record of a data or infrastructure migration event within the Managon system.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    migrationType: str(),
-    sourceSystem: str(),
-    targetSystem: str(),
-    executedAt: ts(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    active: bool(),
+    lastHeartbeat: ts(),
+    consensusWeight: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -178,7 +181,7 @@ export const objWorkerDeployment = defineObject({
   apiName: "WorkerDeployment",
   displayName: "Worker Deployment",
   pluralDisplayName: "Worker Deployments",
-  description: "A Cloudflare Worker deployment configuration for serving Managon assets and endpoints.",
+  description: "A Cloudflare Worker deployment configuration governing the runtime environment, routing, and resource allocation for Managon services.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -186,54 +189,135 @@ export const objWorkerDeployment = defineObject({
     entityId: str(),
     workerName: str(),
     compatibilityDate: str(),
-    assetsDirectory: str(),
+    mainEntry: str(),
+    assetsServed: bool(),
     deployedAt: ts(),
-    isServingAssets: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkDocumentAnchoredByQuorum = defineLink({
-  apiName: "documentAnchoredByQuorum",
+export const objKotobaContract = defineObject({
+  apiName: "KotobaContract",
+  displayName: "Kotoba Contract",
+  pluralDisplayName: "Kotoba Contracts",
+  description: "A Kotoba S-form specification defining the structural and behavioral invariants that govern ontology artifacts and their interactions.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    contractId: str(),
+    contractKind: str(),
+    enforcedAt: ts(),
+    violationCount: int(),
+    strictMode: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMigrationRecord = defineObject({
+  apiName: "MigrationRecord",
+  displayName: "Migration Record",
+  pluralDisplayName: "Migration Records",
+  description: "An auditable record of a schema or deployment migration, tracking state transitions and verification outcomes across the Managon platform.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    migrationId: str(),
+    fromState: str(),
+    toState: str(),
+    verified: bool(),
+    verifiedAt: ts(),
+    migrationDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkDocumentPublishedByNode = defineLink({
+  apiName: "documentPublishedByNode",
   one: {
-    object: objManagonDocument,
+    object: objQuorumNode,
     metadata: {
-      apiName: "anchoringNodes",
-      displayName: "anchoringNodes",
-      pluralDisplayName: "anchoringNodes",
+      apiName: "publishedDocuments",
+      displayName: "publishedDocuments",
+      pluralDisplayName: "publishedDocuments",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objQuorumNode,
+    object: objManagonDocument,
     metadata: {
-      apiName: "anchoredDocuments",
-      displayName: "anchoredDocuments",
-      pluralDisplayName: "anchoredDocuments",
+      apiName: "publishingNodes",
+      displayName: "publishingNodes",
+      pluralDisplayName: "publishingNodes",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkContractGovernsDocument = defineLink({
-  apiName: "contractGovernsDocument",
+export const linkWorkerServesDocument = defineLink({
+  apiName: "workerServesDocument",
   one: {
-    object: objKotobaContract,
+    object: objWorkerDeployment,
     metadata: {
-      apiName: "governedDocuments",
-      displayName: "governedDocuments",
-      pluralDisplayName: "governedDocuments",
+      apiName: "servedDocuments",
+      displayName: "servedDocuments",
+      pluralDisplayName: "servedDocuments",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objManagonDocument,
+    metadata: {
+      apiName: "servingWorker",
+      displayName: "servingWorker",
+      pluralDisplayName: "servingWorker",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkContractGovernsWorker = defineLink({
+  apiName: "contractGovernsWorker",
+  one: {
+    object: objKotobaContract,
+    metadata: {
+      apiName: "governedWorkers",
+      displayName: "governedWorkers",
+      pluralDisplayName: "governedWorkers",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkerDeployment,
     metadata: {
       apiName: "governingContract",
       displayName: "governingContract",
@@ -244,143 +328,86 @@ export const linkContractGovernsDocument = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMigrationAffectsDeployment = defineLink({
-  apiName: "migrationAffectsDeployment",
+export const linkMigrationTransitionsWorker = defineLink({
+  apiName: "migrationTransitionsWorker",
   one: {
     object: objMigrationRecord,
     metadata: {
-      apiName: "affectedDeployments",
-      displayName: "affectedDeployments",
-      pluralDisplayName: "affectedDeployments",
+      apiName: "transitions",
+      displayName: "transitions",
+      pluralDisplayName: "transitions",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objWorkerDeployment,
     metadata: {
-      apiName: "sourceMigration",
-      displayName: "sourceMigration",
-      pluralDisplayName: "sourceMigration",
+      apiName: "transitionedWorker",
+      displayName: "transitionedWorker",
+      pluralDisplayName: "transitionedWorker",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkQuorumNodeSignedContract = defineLink({
-  apiName: "quorumNodeSignedContract",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "managonKotodamaOntologyToRepositoryAnchor",
   one: {
-    object: objQuorumNode,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "signedContracts",
-      displayName: "signedContracts",
-      pluralDisplayName: "signedContracts",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objKotobaContract,
-    metadata: {
-      apiName: "signingNodes",
-      displayName: "signingNodes",
-      pluralDisplayName: "signingNodes",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkDeploymentHostsDocument = defineLink({
-  apiName: "deploymentHostsDocument",
-  one: {
-    object: objWorkerDeployment,
-    metadata: {
-      apiName: "hostedDocuments",
-      displayName: "hostedDocuments",
-      pluralDisplayName: "hostedDocuments",
+      apiName: "managonKotodamaOntologyGovernedRecords",
+      displayName: "managonKotodamaOntologyGovernedRecords",
+      pluralDisplayName: "managonKotodamaOntologyGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objManagonDocument,
     metadata: {
-      apiName: "hostingDeployment",
-      displayName: "hostingDeployment",
-      pluralDisplayName: "hostingDeployment",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const actionPublishManagonDocument = defineCreateObjectAction({
-  objectType: objManagonDocument,
-  apiName: "publish-managon-document",
-  displayName: "Publish Managon Document",
-  description: "Publishes a Managon document artifact to IPFS and anchors it via IPNS through the active quorum.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    kotobaAppId: reqStr(),
-    documentKind: reqStr(),
-    embedUrl: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
+export const linkToCanonicalParent = defineLink({
+  apiName: "managonKotodamaOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "managonKotodamaOntologyDomainItems",
+      displayName: "managonKotodamaOntologyDomainItems",
+      pluralDisplayName: "managonKotodamaOntologyDomainItems",
+      visibility: "NORMAL",
+    },
   },
+  toMany: {
+    object: objManagonDocument,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionActivateQuorumNode = defineCreateObjectAction({
   objectType: objQuorumNode,
   apiName: "activate-quorum-node",
   displayName: "Activate Quorum Node",
-  description: "Activates a quorum node for participation in document anchoring and contract signing.",
+  description: "Activates a quorum node, setting its active flag to true and recording the current timestamp as the last heartbeat. Requires the node to be in an inactive state.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     nodeName: reqStr(),
-    ipnsKey: reqStr(),
-    joinTimestamp: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionEnforceKotobaContract = defineCreateObjectAction({
-  objectType: objKotobaContract,
-  apiName: "enforce-kotoba-contract",
-  displayName: "Enforce Kotoba Contract",
-  description: "Enables enforcement of a Kotoba S-form contract against governed document artifacts.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    contractCid: reqStr(),
     siteCid: reqStr(),
-    latestVersion: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionVerifyMigrationRecord = defineCreateObjectAction({
-  objectType: objMigrationRecord,
-  apiName: "verify-migration-record",
-  displayName: "Verify Migration Record",
-  description: "Marks a migration record as verified after post-execution validation.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    migrationType: reqStr(),
-    sourceSystem: reqStr(),
-    targetSystem: reqStr(),
+    active: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -393,13 +420,70 @@ export const actionDeployWorkerConfiguration = defineCreateObjectAction({
   objectType: objWorkerDeployment,
   apiName: "deploy-worker-configuration",
   displayName: "Deploy Worker Configuration",
-  description: "Deploys or updates a Cloudflare Worker configuration for Managon asset serving.",
+  description: "Applies a new worker deployment configuration, updating the compatibility date, entry module, and asset-serving posture. Records the deployment timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     workerName: reqStr(),
     compatibilityDate: reqStr(),
-    assetsDirectory: reqStr(),
+    mainEntry: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionEnforceKotobaContract = defineCreateObjectAction({
+  objectType: objKotobaContract,
+  apiName: "enforce-kotoba-contract",
+  displayName: "Enforce Kotoba Contract",
+  description: "Runs invariant checks against the Kotoba S-form contract and increments the violation count if any invariants are breached. Updates the enforcedAt timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    contractId: reqStr(),
+    contractKind: reqStr(),
+    enforcedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionPublishManagonDocument = defineCreateObjectAction({
+  objectType: objManagonDocument,
+  apiName: "publish-managon-document",
+  displayName: "Publish Managon Document",
+  description: "Publishes a document artifact to IPFS, assigning a CID and IPNS path, and recording the publication timestamp. Requires the document to be in draft state.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    cid: reqStr(),
+    ipnsPath: reqStr(),
+    publishedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionVerifyMigrationRecord = defineCreateObjectAction({
+  objectType: objMigrationRecord,
+  apiName: "verify-migration-record",
+  displayName: "Verify Migration Record",
+  description: "Marks a migration record as verified, setting the verified flag to true and recording the verification timestamp. Requires the migration to be in pending-verification state.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    migrationId: reqStr(),
+    fromState: reqStr(),
+    toState: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

@@ -2,8 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { QuorumNode } from './QuorumNode.js';
-import type { KotobaContract } from './KotobaContract.js';
 import type { WorkerDeployment } from './WorkerDeployment.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,26 +20,41 @@ import type {
 
 export namespace ManagonDocument {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'cid'
     | 'createdAt'
     | 'documentKind'
     | 'egressPermitted'
-    | 'embedUrl'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublished'
-    | 'kotobaAppId'
+    | 'ipnsPath'
+    | 'ontologyVerificationState'
     | 'publishedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly anchoringNodes: QuorumNode.ObjectSet;
-    readonly governingContract: $SingleLinkAccessor<KotobaContract>;
-    readonly hostingDeployment: $SingleLinkAccessor<WorkerDeployment>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly publishingNodes: $SingleLinkAccessor<QuorumNode>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly servingWorker: $SingleLinkAccessor<WorkerDeployment>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Cid'
+     */
+    readonly cid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,12 +76,6 @@ export namespace ManagonDocument {
     /**
      *   property status: active
      *
-     *   display name: 'EmbedUrl'
-     */
-    readonly embedUrl: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EntityId'
      */
     readonly entityId: $PropType['string'];
@@ -84,21 +94,27 @@ export namespace ManagonDocument {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'IpnsPath'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly ipnsPath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'KotobaAppId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly kotobaAppId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PublishedAt'
      */
     readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +157,7 @@ export interface ManagonDocument extends $ObjectTypeDefinition {
     strictProps: ManagonDocument.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ManagonDocument';
-    description: 'A Kotoba S-form document artifact published to IPFS and anchored via IPNS.';
+    description: 'A versioned document artifact published to IPFS via the Kotodama network, representing the canonical content record for the Managon application.';
     displayName: 'Managon Document';
     icon: {
       type: 'blueprint';
@@ -150,20 +166,33 @@ export interface ManagonDocument extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      anchoringNodes: $ObjectMetadata.Link<QuorumNode, true>;
-      governingContract: $ObjectMetadata.Link<KotobaContract, false>;
-      hostingDeployment: $ObjectMetadata.Link<WorkerDeployment, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      publishingNodes: $ObjectMetadata.Link<QuorumNode, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      servingWorker: $ObjectMetadata.Link<WorkerDeployment, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Cid'
+       */
+      cid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,12 +214,6 @@ export interface ManagonDocument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EmbedUrl'
-       */
-      embedUrl: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EntityId'
        */
       entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
@@ -209,21 +232,27 @@ export interface ManagonDocument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'IpnsPath'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ipnsPath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'KotobaAppId'
+       *   display name: 'OntologyVerificationState'
        */
-      kotobaAppId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PublishedAt'
        */
       publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
